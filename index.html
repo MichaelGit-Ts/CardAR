@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=No, minimum-scale=1.0, maximum-scale=1.0">
+    <title>МельницаAR - Интерактивные объекты</title>
+    <script src="JS_library/aframe.min.js"></script>
+    <script src="JS_library/aframe-extras.min.js"></script>
+    <script src="JS_library/aframe-ar.js"></script>
+    <style>
+        /* Стили для полноэкранного изображения */
+        .fullscreen-image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #000;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .close-fullscreen {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1001;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 30px;
+            cursor: pointer;
+            display: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+        
+        /* Индикатор загрузки */
+        .loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 20px;
+            z-index: 1002;
+            background: rgba(0,0,0,0.7);
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        /* Информационная панель */
+        .info-panel {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            z-index: 900;
+            font-size: 14px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Полноэкранное изображение -->
+    <img id="fullscreenImage" class="fullscreen-image" src="" alt="Информация">
+    <button class="close-fullscreen" id="closeFullscreen">×</button>
+    
+    <!-- Индикатор загрузки -->
+    <div class="loading" id="loadingIndicator">Загрузка изображения...</div>
+    
+    <!-- Информационная панель -->
+    <div class="info-panel">
+        Нажмите на любую букву для просмотра информации
+    </div>
+
+    <a-scene 
+        vr-mode-ui="enabled: false"
+        arjs="sourceType: webcam; debugUIEnabled: false"
+        embedded
+        renderer="logarithmicDepthBuffer: true;"
+        cursor="rayOrigin: mouse">
+        
+        <a-assets>
+            <a-asset-item id="letM" src="models/M.glb"></a-asset-item>
+            <a-asset-item id="letS" src="models/S.glb"></a-asset-item>
+            <a-asset-item id="letA" src="models/A.glb"></a-asset-item>
+            
+            <!-- Предзагрузка изображений для быстрого отображения -->
+            <img id="preloadM" src="images/Mathew.png" crossorigin="anonymous">
+            <img id="preloadS" src="images/Sonya.png" crossorigin="anonymous">
+            <img id="preloadA" src="images/Alex.png" crossorigin="anonymous">
+        </a-assets>
+
+        <a-marker
+            id="marker"
+            preset="custom"
+            type="pattern"
+            url="pattern-MSA.patt">
+
+            <!-- Модель M -->
+            <a-entity
+                id="objectM"
+                class="clickable"
+                gltf-model="#letM"
+                scale="0.8 0.8 0.8"
+                position="-0.07 0 0"
+                rotation="-90 0 0"
+                animation-mixer="clip: *; loop: repeat"
+                data-image="images/Mathew.png"
+                onclick="showFullscreenImage('images/Mathew.png')">
+                <!-- Точный коллайдер для буквы M -->
+                <a-box position="0 0.2 0" width="0.5" height="0.5" depth="0.05" 
+                       material="visible: false" class="clickable"
+                       onclick="showFullscreenImage('images/Mathew.png')">
+                </a-box>
+            </a-entity>
+
+            <!-- Модель S -->
+            <a-entity
+                id="objectS"
+                class="clickable"
+                gltf-model="#letS"
+                scale="0.8 0.8 0.8"
+                position="0 0 0"
+                rotation="-90 0 0"
+                animation-mixer="clip: *; loop: repeat"
+                data-image="images/Sonya.png"
+                onclick="showFullscreenImage('images/Sonya.png')">
+                <!-- Точный коллайдер для буквы S -->
+                <a-box position="0 0.2 0" width="0.5" height="0.5" depth="0.05" 
+                       material="visible: false" class="clickable"
+                       onclick="showFullscreenImage('images/Sonya.png')">
+                </a-box>
+            </a-entity>
+
+            <!-- Модель A с улучшенным коллайдером -->
+            <a-entity
+                id="objectA"
+                class="clickable"
+                gltf-model="#letA"
+                scale="0.8 0.8 0.8"
+                position="0.1 0 0"
+                rotation="-90 0 0"
+                animation-mixer="clip: *; loop: repeat"
+                data-image="images/Alex.png"
+                onclick="showFullscreenImage('images/Alex.png')">
+                <!-- Очень точный коллайдер для буквы A -->
+                <a-box position="0 0.2 0" width="0.4" height="0.4" depth="0.03" 
+                       material="visible: false" class="clickable"
+                       onclick="showFullscreenImage('images/Alex.png')">
+                </a-box>
+            </a-entity>
+            
+        </a-marker>
+        
+        <!-- Курсор с ограниченной дальностью -->
+        <a-entity cursor="rayOrigin: mouse"
+                 raycaster="objects: .clickable; far: 10">
+        </a-entity>
+        
+        <a-entity camera></a-entity>
+        
+        <a-light type="ambient" color="#FFFFFF" intensity="0.8"></a-light>
+        <a-light type="point" position="0 2 0" intensity="1" color="#FFFFFF"></a-light>
+    </a-scene>
+
+    <script>
+        // Конфигурация объектов и их изображений
+        const objectsConfig = {
+            'objectM': { imageSrc: 'images/Mathew.png', title: 'Информация о M' },
+            'objectS': { imageSrc: 'images/Sonya.png', title: 'Информация о S' },
+            'objectA': { imageSrc: 'images/Alex.png', title: 'Информация о A' }
+        };
+
+        // Глобальная функция для показа изображения
+        function showFullscreenImage(imageSrc) {
+            console.log(`Показ изображения: ${imageSrc}`);
+            
+            const fullscreenImage = document.getElementById('fullscreenImage');
+            const closeButton = document.getElementById('closeFullscreen');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            
+            // Показываем индикатор загрузки
+            loadingIndicator.style.display = 'block';
+            
+            // Устанавливаем источник изображения
+            fullscreenImage.onload = function() {
+                console.log('Изображение загружено');
+                loadingIndicator.style.display = 'none';
+                fullscreenImage.style.display = 'block';
+                closeButton.style.display = 'block';
+            };
+            
+            fullscreenImage.onerror = function() {
+                console.error('Ошибка загрузки изображения:', imageSrc);
+                loadingIndicator.style.display = 'none';
+                alert('Изображение не найдено: ' + imageSrc);
+            };
+            
+            fullscreenImage.src = imageSrc;
+        }
+
+        function closeFullscreenImage() {
+            console.log('Закрытие полноэкранного изображения');
+            
+            const fullscreenImage = document.getElementById('fullscreenImage');
+            const closeButton = document.getElementById('closeFullscreen');
+            
+            fullscreenImage.style.display = 'none';
+            closeButton.style.display = 'none';
+        }
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Документ загружен');
+            initializeApp();
+        });
+
+        function initializeApp() {
+            console.log('Инициализация приложения...');
+            
+            // Настройка обработчиков для HTML элементов
+            document.getElementById('closeFullscreen').addEventListener('click', closeFullscreenImage);
+            
+            // Закрытие по ESC
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeFullscreenImage();
+                }
+            });
+            
+            // Закрытие по клику на изображение
+            document.getElementById('fullscreenImage').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeFullscreenImage();
+                }
+            });
+            
+            // Добавляем обработчики для всех объектов
+            setTimeout(setupInteractions, 1000);
+        }
+
+        function setupInteractions() {
+            console.log('Настройка взаимодействий...');
+            
+            // Настраиваем каждый объект отдельно
+            const objects = [
+                {id: 'objectM', colliderSize: {w: 0.5, h: 0.5, d: 0.05}},
+                {id: 'objectS', colliderSize: {w: 0.5, h: 0.5, d: 0.05}},
+                {id: 'objectA', colliderSize: {w: 0.4, h: 0.4, d: 0.03}} // Меньше для A
+            ];
+            
+            objects.forEach(obj => {
+                const object = document.getElementById(obj.id);
+                if (object) {
+                    // Настраиваем коллайдер
+                    const collider = object.querySelector('a-box');
+                    if (collider) {
+                        collider.setAttribute('width', obj.colliderSize.w);
+                        collider.setAttribute('height', obj.colliderSize.h);
+                        collider.setAttribute('depth', obj.colliderSize.d);
+                    }
+                    
+                    // Добавляем визуальную обратную связь
+                    object.addEventListener('mouseenter', function() {
+                        this.setAttribute('scale', '0.85 0.85 0.85');
+                    });
+                    
+                    object.addEventListener('mouseleave', function() {
+                        this.setAttribute('scale', '0.8 0.8 0.8');
+                    });
+                    
+                    console.log(`✓ Настроен объект: ${obj.id} с коллайдером ${obj.colliderSize.w}x${obj.colliderSize.h}x${obj.colliderSize.d}`);
+                } else {
+                    console.error(`✗ Объект не найден: ${obj.id}`);
+                }
+            });
+        }
+
+        // Резервная инициализация через 3 секунды
+        setTimeout(() => {
+            console.log('Резервная инициализация...');
+            setupInteractions();
+        }, 3000);
+
+        // Делаем функцию глобальной
+        window.showFullscreenImage = showFullscreenImage;
+        window.closeFullscreenImage = closeFullscreenImage;
+    </script>
+</body>
+</html>
